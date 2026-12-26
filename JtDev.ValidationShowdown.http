@@ -1,0 +1,50 @@
+@host = http://localhost:5080
+
+### 1. Valid registration -> 201 (built-in)
+POST {{host}}/builtin/registrations
+Content-Type: application/json
+
+{ "fullName": "Jayant Tripathy", "email": "jayant@example.com", "workshopCode": "NET-101", "seats": 1,
+  "address": { "city": "Bhubaneswar", "pinCode": "751001" }, "attendees": [ { "name": "Jayant", "age": 30 } ] }
+
+### 2. Almost everything wrong -> 400 (built-in)
+POST {{host}}/builtin/registrations
+Content-Type: application/json
+
+{ "fullName": "J", "email": "not-an-email", "workshopCode": "net101", "seats": 9,
+  "address": { "city": "", "pinCode": "75" }, "attendees": [ { "name": "", "age": 12 } ] }
+
+### 3. Cross-field rules fail -> 400 (built-in)
+POST {{host}}/builtin/registrations
+Content-Type: application/json
+
+{ "fullName": "Jayant Tripathy", "email": "jayant@example.com", "workshopCode": "NET-101", "seats": 3,
+  "address": { "city": "Bhubaneswar" }, "attendees": [ { "name": "Jayant", "age": 30 } ] }
+
+### 4. Email already registered -> 400 (built-in, async rule)
+POST {{host}}/builtin/registrations
+Content-Type: application/json
+
+{ "fullName": "Jayant Tripathy", "email": "taken@example.com", "workshopCode": "NET-101", "seats": 1,
+  "address": { "city": "Bhubaneswar", "pinCode": "751001" }, "attendees": [ { "name": "Jayant", "age": 30 } ] }
+
+### 5. Valid registration -> 201 (FluentValidation)
+POST {{host}}/fluent/registrations
+Content-Type: application/json
+
+{ "fullName": "Jayant Tripathy", "email": "jayant@example.com", "workshopCode": "NET-101", "seats": 1,
+  "address": { "city": "Bhubaneswar", "pinCode": "751001" }, "attendees": [ { "name": "Jayant", "age": 30 } ] }
+
+### 6. Almost everything wrong -> 400 (FluentValidation)
+POST {{host}}/fluent/registrations
+Content-Type: application/json
+
+{ "fullName": "J", "email": "not-an-email", "workshopCode": "net101", "seats": 9,
+  "address": { "city": "", "pinCode": "75" }, "attendees": [ { "name": "", "age": 12 } ] }
+
+### 7. Email already registered -> 400 (FluentValidation, async rule)
+POST {{host}}/fluent/registrations
+Content-Type: application/json
+
+{ "fullName": "Jayant Tripathy", "email": "taken@example.com", "workshopCode": "NET-101", "seats": 1,
+  "address": { "city": "Bhubaneswar", "pinCode": "751001" }, "attendees": [ { "name": "Jayant", "age": 30 } ] }
